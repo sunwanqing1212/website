@@ -19,7 +19,8 @@ const DEMO_NOTES = [
     createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
     likes: [],
     favorites: [],
-    comments: []
+    comments: [],
+    reposts: []
   },
   {
     id: 'demo_note_2',
@@ -31,7 +32,8 @@ const DEMO_NOTES = [
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
     likes: [],
     favorites: [],
-    comments: []
+    comments: [],
+    reposts: []
   },
   {
     id: 'demo_note_3',
@@ -43,7 +45,8 @@ const DEMO_NOTES = [
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
     likes: [],
     favorites: [],
-    comments: []
+    comments: [],
+    reposts: []
   }
 ]
 

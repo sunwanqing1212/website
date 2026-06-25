@@ -150,6 +150,9 @@ export function repostNote(note, { authorId, comment, original }) {
     ? `${trimmedComment}\n\n${prefix}${original.desc}`
     : `${prefix}${original.desc}`
 
+  const reposter = findUserById(authorId)
+  const reposterName = reposter ? reposter.nickname || reposter.username : '未知用户'
+
   const repost = {
     id: generateId(),
     authorId,
