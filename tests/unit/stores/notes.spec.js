@@ -214,4 +214,29 @@ describe('notes store', () => {
     expect(store.userNotes[0].title).toBe('我的笔记')
     expect(client.get).toHaveBeenCalledWith('/api/users/user1/notes')
   })
+
+  it('should repost a note', async () => {
+    const store = useNotesStore()
+    const user = await setupUser()
+    const originalNote = mockNote({ id: 'note1', repostCount: 0, isReposted: false })
+    store.notes = [originalNote]
+    const repost = mockNote({
+      id: 'note2',
+      authorId: user.id,
+      repostOf: 'note1',
+      originalNote: { ...originalNote, repostCount: 1, isReposted: true },
+      author: { id: user.id, nickname: '生活分享家' }
+    })
+    client.post.mockResolvedValue({ success: true, note: repost })
+    client.get.mockResolvedValue({ tags: ['全部', '话题'] })
+    const result = await store.repostNote('note1', '附言')
+    expect(result.success).toBe(true)
+    expect(client.post).toHaveBeenCalledWith('/api/notes/note1/repost', { comment: '附言' })
+    expect(store.notes[0].id).toBe('note2')
+    expect(store.notes[0].repostOf).toBe('note1')
+    const updatedOriginal = store.notes.find(n => n.id === 'note1')
+    expect(updatedOriginal.repostCount).toBe(1)
+    expect(updatedOriginal.isReposted).toBe(true)
+    expect(client.get).toHaveBeenCalledWith('/api/tags')
+  })
 })

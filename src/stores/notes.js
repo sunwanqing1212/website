@@ -133,6 +133,37 @@ export const useNotesStore = defineStore('notes', () => {
     }
   }
 
+  async function repostNote(originalNoteId, comment = '') {
+    try {
+      const data = await client.post(`/api/notes/${originalNoteId}/repost`, { comment })
+      const repostNote = data.note
+      if (repostNote) {
+        notes.value.unshift(repostNote)
+        userNotes.value.unshift(repostNote)
+        if (repostNote.author) {
+          const auth = useAuthStore()
+          auth.cacheUser(repostNote.author)
+        }
+        let original = notes.value.find(n => n.id === originalNoteId) || userNotes.value.find(n => n.id === originalNoteId)
+        if (!original && repostNote.originalNote) {
+          original = repostNote.originalNote
+        }
+        if (original) {
+          original.repostCount = (original.repostCount || 0) + 1
+          original.isReposted = true
+          if (original.author) {
+            const auth = useAuthStore()
+            auth.cacheUser(original.author)
+          }
+        }
+      }
+      await fetchTags()
+      return { success: true, note: repostNote }
+    } catch (err) {
+      return { success: false, message: err.message }
+    }
+  }
+
   async function addComment(noteId, userId, content) {
     if (!content.trim()) {
       return { success: false, message: '评论内容不能为空' }
@@ -190,6 +221,7 @@ export const useNotesStore = defineStore('notes', () => {
     fetchTags,
     fetchNoteById,
     publishNote,
+    repostNote,
     deleteNote,
     toggleLike,
     toggleFavorite,

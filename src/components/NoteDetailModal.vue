@@ -7,7 +7,7 @@ const props = defineProps({
   noteId: { type: String, required: true }
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'repost'])
 
 const notesStore = useNotesStore()
 const authStore = useAuthStore()
@@ -17,6 +17,7 @@ const author = computed(() => note.value?.author || null)
 const isAuthor = computed(() => authStore.currentUser && note.value && authStore.currentUser.id === note.value.authorId)
 const liked = computed(() => authStore.currentUser && note.value && note.value.likes.includes(authStore.currentUser.id))
 const favorited = computed(() => authStore.currentUser && note.value && note.value.favorites.includes(authStore.currentUser.id))
+const reposted = computed(() => authStore.currentUser && note.value && note.value.isReposted)
 
 const commentText = ref('')
 
@@ -36,6 +37,10 @@ async function onLike() {
 async function onFavorite() {
   if (!authStore.isLoggedIn) return
   await notesStore.toggleFavorite(props.noteId, authStore.currentUser.id)
+}
+
+function onRepost() {
+  emit('repost', note.value)
 }
 
 async function onDeleteNote() {
@@ -99,6 +104,9 @@ function selectTag(tag) {
         <img v-if="note.image" class="detail-image" :src="note.image" :alt="note.title">
         <div v-else class="detail-image no-image">📷</div>
         <div class="detail-content">
+          <div v-if="note.repostOf" class="detail-repost-label">
+            转发自 @{{ authorName(note.originalNote?.author) }}
+          </div>
           <div class="detail-title">{{ note.title }}</div>
           <div class="detail-desc">{{ note.desc }}</div>
           <div v-if="note.tags.length" class="detail-tags">
@@ -129,6 +137,10 @@ function selectTag(tag) {
             <button class="detail-action-btn" :class="{ favorited }" @click="onFavorite">
               <span>{{ favorited ? '⭐' : '☆' }}</span>
               <span>{{ favorited ? '已收藏' : '收藏' }}</span>
+            </button>
+            <button class="detail-action-btn" :class="{ reposted }" @click="onRepost">
+              <span>🔄</span>
+              <span>{{ note.repostCount || 0 }} 转发</span>
             </button>
           </div>
           <div class="comments-title">评论 ({{ note.comments.length }})</div>
@@ -253,6 +265,12 @@ function selectTag(tag) {
   word-break: break-word;
 }
 
+.detail-repost-label {
+  font-size: 13px;
+  color: #999;
+  margin-bottom: 8px;
+}
+
 .detail-desc {
   font-size: 15px;
   line-height: 1.7;
@@ -350,6 +368,12 @@ function selectTag(tag) {
   background: #fff8e1;
   border-color: #ffa000;
   color: #ffa000;
+}
+
+.detail-action-btn.reposted {
+  background: #f0f9ff;
+  border-color: #0ea5e9;
+  color: #0ea5e9;
 }
 
 .comments-title {

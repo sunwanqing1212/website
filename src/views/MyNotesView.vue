@@ -5,12 +5,17 @@ import { useNotesStore } from '@/stores/notes'
 import { useAuthStore } from '@/stores/auth'
 import NoteCard from '@/components/NoteCard.vue'
 import NoteDetailModal from '@/components/NoteDetailModal.vue'
+import RepostModal from '@/components/RepostModal.vue'
+import AuthModal from '@/components/AuthModal.vue'
 
 const router = useRouter()
 const notesStore = useNotesStore()
 const authStore = useAuthStore()
 
 const selectedNoteId = ref('')
+const showAuth = ref(false)
+const showRepost = ref(false)
+const repostTargetNote = ref(null)
 
 const myNotes = computed(() => notesStore.userNotes)
 
@@ -36,6 +41,34 @@ async function onLike(id) {
   if (!authStore.isLoggedIn) return
   await notesStore.toggleLike(id, authStore.currentUser.id)
 }
+
+function onRepost(note) {
+  if (!authStore.isLoggedIn) {
+    showAuth.value = true
+    return
+  }
+  repostTargetNote.value = note
+  showRepost.value = true
+}
+
+async function onReposted() {
+  showRepost.value = false
+  repostTargetNote.value = null
+  if (authStore.currentUser) {
+    await notesStore.getUserNotes(authStore.currentUser.id)
+  }
+}
+
+function onLoginSuccess() {
+  showAuth.value = false
+  if (authStore.currentUser) {
+    notesStore.getUserNotes(authStore.currentUser.id)
+  }
+}
+
+function onGuest() {
+  showAuth.value = false
+}
 </script>
 
 <template>
@@ -51,8 +84,10 @@ async function onLike(id) {
         :note="note"
         :author="{ nickname: '我' }"
         :liked="authStore.isLoggedIn && note.likes.includes(authStore.currentUser.id)"
+        :reposted="authStore.isLoggedIn && note.isReposted"
         @open="onOpenNote"
         @like="onLike"
+        @repost="onRepost"
       />
     </div>
     <div v-else class="empty-state">
@@ -64,6 +99,18 @@ async function onLike(id) {
       v-if="selectedNoteId"
       :note-id="selectedNoteId"
       @close="onCloseDetail"
+      @repost="onRepost"
+    />
+    <RepostModal
+      v-if="showRepost"
+      :note="repostTargetNote"
+      @close="showRepost = false"
+      @reposted="onReposted"
+    />
+    <AuthModal
+      v-if="showAuth"
+      @login="onLoginSuccess"
+      @guest="onGuest"
     />
   </div>
 </template>
