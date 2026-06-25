@@ -139,10 +139,20 @@ function initial() {
 }
 
 .username {
-  max-width: 100px;
+  max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .username {
+    max-width: 100px;
+  }
+
+  .logo-text {
+    display: none;
+  }
 }
 
 .user-menu {
