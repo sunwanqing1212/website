@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>随手记 - 发现美好生活</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(rgba(255, 245, 240, 0.88), rgba(255, 245, 240, 0.92)),
+                  url('bg.jpg') center/cover fixed no-repeat;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      margin: -16px -16px 16px -16px;
+      overflow: hidden;
+      z-index: 100;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('bg.jpg') center/cover no-repeat;
+      transform: rotate(180deg);
+      z-index: -2;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.25) 100%);
+      z-index: -1;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .logo::before {
+      content: "📕";
+      font-size: 26px;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: white;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: #ff2442;
+      font-size: 15px;
+      background: white;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .user-menu {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      padding: 8px 0;
+      min-width: 140px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: all 0.2s;
+      z-index: 200;
+    }
+
+    .user-menu.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .user-menu-item {
+      padding: 12px 18px;
+      font-size: 14px;
+      color: #333;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .user-menu-item:hover {
+      background: #fff5f5;
+      color: #ff2442;
+    }
+
+    .tags-bar {
+      display: flex;
+      gap: 10px;
+      padding: 12px 4px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .tags-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tag {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #666;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .tag:hover {
+      background: #fff5f5;
+      color: #ff2442;
+    }
+
+    .tag.active {
+      background: #ff2442;
+      color: white;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: #ff2442;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #e0203a;
+    }
+
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #666;
+    }
+
+    .btn-secondary:hover {
+      background: #ebebeb;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: #999;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover {
+      color: #ff2442;
+    }
+
+    .publish-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff2442 0%, #ff6b6b 100%);
+      color: white;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 36, 66, 0.35);
+      transition: transform 0.2s;
+      z-index: 99;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .publish-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .note-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      break-inside: avoid;
+    }
+
+    .note-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .note-image {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+      background: #f5f5f5;
+    }
+
+    .note-image.no-image {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ddd;
+      font-size: 48px;
+      aspect-ratio: 3/4;
+    }
+
+    .note-body {
+      padding: 12px;
+    }
+
+    .note-title {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #333;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .note-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .note-author {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .note-author .avatar {
+      width: 20px;
+      height: 20px;
+      font-size: 10px;
+      color: #ff2442;
+      box-shadow: none;
+    }
+
+    .note-likes {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 20px;
+      color: #999;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .page-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-title .back-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #666;
+      padding: 4px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.95);
+      transition: transform 0.2s;
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #999;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: #ff2442;
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .image-upload-area {
+      width: 100%;
+      height: 180px;
+      border: 2px dashed #e0e0e0;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+      background: #fafafa;
+    }
+
+    .image-upload-area:hover {
+      border-color: #ff2442;
+      color: #ff2442;
+    }
+
+    .image-upload-area.has-image {
+      border: none;
+      padding: 0;
+    }
+
+    .image-upload-area input {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .upload-icon {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+
+    .upload-text {
+      font-size: 14px;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .char-count.warning {
+      color: #ff2442;
+    }
+
+    .modal-footer {
+      padding: 16px 20px 20px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+      padding: 12px;
+    }
+
+    .detail-modal .modal {
+      max-width: 560px;
+    }
+
+    .detail-image {
+      width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      background: #f5f5f5;
+    }
+
+    .detail-image.no-image {
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ddd;
+      font-size: 60px;
+    }
+
+    .detail-content {
+      padding: 20px;
+    }
+
+    .detail-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.6;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .detail-desc {
+      font-size: 15px;
+      line-height: 1.7;
+      color: #555;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .detail-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .detail-tag {
+      color: #ff2442;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .detail-tag:hover {
+      text-decoration: underline;
+    }
+
+    .detail-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-top: 1px solid #f0f0f0;
+      border-bottom: 1px solid #f0f0f0;
+      margin-bottom: 16px;
+    }
+
+    .detail-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .detail-time {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .detail-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid #f0f0f0;
+      background: white;
+      cursor: pointer;
+      font-size: 14px;
+      color: #666;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .detail-action-btn:hover {
+      background: #fafafa;
+    }
+
+    .detail-action-btn.liked {
+      background: #fff5f5;
+      border-color: #ff2442;
+      color: #ff2442;
+    }
+
+    .detail-action-btn.favorited {
+      background: #fff8e1;
+      border-color: #ffa000;
+      color: #ffa000;
+    }
+
+    .comments-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #333;
+    }
+
+    .comment {
+      padding: 10px 0;
+      border-bottom: 1px solid #f5f5f5;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .comment:last-child {
+      border-bottom: none;
+    }
+
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .comment-author {
+      font-weight: 600;
+      color: #333;
+      font-size: 13px;
+    }
+
+    .comment-time {
+      font-size: 11px;
+      color: #bbb;
+    }
+
+    .comment-content {
+      color: #555;
+      word-break: break-word;
+    }
+
+    .comment-input-wrap {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .comment-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #e8e8e8;
+      border-radius: 20px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .comment-input:focus {
+      border-color: #ff2442;
+    }
+
+    .error-msg {
+      color: #ff2442;
+      font-size: 13px;
+      margin-top: 4px;
+      min-height: 18px;
+    }
+
+    .form-tip {
+      text-align: center;
+      font-size: 13px;
+      color: #999;
+      margin-top: 14px;
+    }
+
+    .form-tip span {
+      color: #ff2442;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 12px;
+      }
+
+      header {
+        margin: -12px -12px 12px -12px;
+        padding: 16px;
+      }
+
+      .notes-grid {
+        gap: 10px;
+      }
+
+      .publish-btn {
+        bottom: 16px;
+        right: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo" id="logoBtn">随手记</div>
+      <div class="user-bar" id="userBar">
+        <div class="avatar" id="headerAvatar">?</div>
+        <span id="headerNickname">登录/注册</span>
+        <div class="user-menu" id="userMenu">
+          <div class="user-menu-item" id="menuMyNotes">我的笔记</div>
+          <div class="user-menu-item" id="menuLogout">退出登录</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tags-bar" id="tagsBar"></div>
+
+    <div id="mainContent">
+      <div class="notes-grid" id="notesGrid"></div>
+    </div>
+  </div>
+
+  <button class="publish-btn" id="publishFab" title="发布笔记">+</button>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="authTitle">登录</div>
+        <button class="modal-close" id="authClose">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="authForm">
+          <div class="form-group">
+            <label class="form-label">用户名</label>
+            <input type="text" class="form-input" id="authUsername" placeholder="请输入用户名" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">密码</label>
+            <input type="password" class="form-input" id="authPassword" placeholder="请输入密码" required>
+          </div>
+          <div class="form-group hidden" id="nicknameGroup">
+            <label class="form-label">昵称</label>
+            <input type="text" class="form-input" id="authNickname" placeholder="取个好听的昵称">
+          </div>
+          <div class="error-msg" id="authError"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="guestBtn">游客浏览</button>
+            <button type="submit" class="btn btn-primary" id="authSubmitBtn">登录</button>
+          </div>
+        </form>
+        <div class="form-tip" id="authTip">
+          还没有账号？<span id="toggleAuth">立即注册</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="publishModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">发布笔记</div>
+        <button class="modal-close" id="publishClose">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="publishForm">
+          <div class="form-group">
+            <label class="form-label">封面图片（可选）</label>
+            <div class="image-upload-area" id="uploadArea">
+              <input type="file" id="noteImage" accept="image/*">
+              <div class="upload-placeholder" id="uploadPlaceholder">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">点击上传图片</div>
+              </div>
+              <img class="upload-preview hidden" id="uploadPreview" src="" alt="预览">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">标题</label>
+            <input type="text" class="form-input" id="noteTitle" placeholder="填写标题会有更多赞哦~" maxlength="60" required>
+            <div class="char-count" id="titleCount">0/60</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">正文</label>
+            <textarea class="form-textarea" id="noteDesc" placeholder="分享你的想法，输入 #话题名 添加话题..." maxlength="1000"></textarea>
+            <div class="char-count" id="descCount">0/1000</div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="publishCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="publishSubmit">发布</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay detail-modal" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">笔记详情</div>
+        <button class="modal-close" id="detailClose">×</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      USERS: 'suishouji_users',
+      NOTES: 'suishouji_notes',
+      CURRENT_USER: 'suishouji_current_user'
+    };
+
+    const MAX_IMAGE_SIZE = 900;
+    const IMAGE_QUALITY = 0.75;
+
+    let currentUser = null;
+    let currentNoteId = null;
+    let pendingImage = null;
+    let isRegisterMode = false;
+    let currentTag = '全部';
+    let currentView = 'home';
+
+    const el = {
+      logoBtn: document.getElementById('logoBtn'),
+      userBar: document.getElementById('userBar'),
+      headerAvatar: document.getElementById('headerAvatar'),
+      headerNickname: document.getElementById('headerNickname'),
+      userMenu: document.getElementById('userMenu'),
+      menuMyNotes: document.getElementById('menuMyNotes'),
+      menuLogout: document.getElementById('menuLogout'),
+      tagsBar: document.getElementById('tagsBar'),
+      mainContent: document.getElementById('mainContent'),
+      notesGrid: document.getElementById('notesGrid'),
+      publishFab: document.getElementById('publishFab'),
+      authModal: document.getElementById('authModal'),
+      authTitle: document.getElementById('authTitle'),
+      authForm: document.getElementById('authForm'),
+      authUsername: document.getElementById('authUsername'),
+      authPassword: document.getElementById('authPassword'),
+      nicknameGroup: document.getElementById('nicknameGroup'),
+      authNickname: document.getElementById('authNickname'),
+      authError: document.getElementById('authError'),
+      guestBtn: document.getElementById('guestBtn'),
+      authSubmitBtn: document.getElementById('authSubmitBtn'),
+      authClose: document.getElementById('authClose'),
+      authTip: document.getElementById('authTip'),
+      toggleAuth: document.getElementById('toggleAuth'),
+      publishModal: document.getElementById('publishModal'),
+      publishForm: document.getElementById('publishForm'),
+      noteImage: document.getElementById('noteImage'),
+      uploadArea: document.getElementById('uploadArea'),
+      uploadPlaceholder: document.getElementById('uploadPlaceholder'),
+      uploadPreview: document.getElementById('uploadPreview'),
+      noteTitle: document.getElementById('noteTitle'),
+      noteDesc: document.getElementById('noteDesc'),
+      titleCount: document.getElementById('titleCount'),
+      descCount: document.getElementById('descCount'),
+      publishClose: document.getElementById('publishClose'),
+      publishCancel: document.getElementById('publishCancel'),
+      publishSubmit: document.getElementById('publishSubmit'),
+      detailModal: document.getElementById('detailModal'),
+      detailContent: document.getElementById('detailContent'),
+      detailClose: document.getElementById('detailClose')
+    };
+
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+    }
+
+    function formatTime(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = now - date;
+      const minute = 60 * 1000;
+      const hour = 60 * minute;
+      const day = 24 * hour;
+
+      if (diff < minute) return '刚刚';
+      if (diff < hour) return Math.floor(diff / minute) + '分钟前';
+      if (diff < day) return Math.floor(diff / hour) + '小时前';
+      if (diff < 7 * day) return Math.floor(diff / day) + '天前';
+      return date.toLocaleString('zh-CN', { year: '2-digit', month: '2-digit', day: '2-digit' });
+    }
+
+    function getInitial(name) {
+      return name ? name.charAt(0).toUpperCase() : '?';
+    }
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    function getNotes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTES)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveNotes(notes) {
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+    }
+
+    function extractTags(text) {
+      if (!text) return [];
+      const matches = text.match(/#[^#\s]+/g);
+      return matches ? [...new Set(matches.map(t => t.slice(1)))] : [];
+    }
+
+    function getAllTags() {
+      const notes = getNotes();
+      const tagSet = new Set();
+      notes.forEach(note => {
+        (note.tags || []).forEach(tag => tagSet.add(tag));
+      });
+      return ['全部', ...Array.from(tagSet)];
+    }
+
+    function initData() {
+      if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
+        const demoUser = {
+          id: generateId(),
+          username: 'demo',
+          password: '123456',
+          nickname: '生活分享家',
+          createdAt: new Date().toISOString()
+        };
+        saveUsers([demoUser]);
+
+        const demoNotes = [
+          {
+            id: generateId(),
+            authorId: demoUser.id,
+            title: '周末在家做的猫饭，主子吃得超香！',
+            desc: '用了鸡胸肉、南瓜和一点点胡萝卜，蒸15分钟就好了。营养又健康，关键是主子很给面子~ 🐱 #猫饭 #宠物 #周末',
+            image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            tags: ['猫饭', '宠物', '周末'],
+            createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+            likes: [],
+            favorites: [],
+            comments: []
+          },
+          {
+            id: generateId(),
+            authorId: demoUser.id,
+            title: '这本书真的太治愈了，推荐给大家',
+            desc: '最近睡前都会读几页，心情都变好了。你们最近在看什么书？ #读书 #治愈',
+            image: null,
+            tags: ['读书', '治愈'],
+            createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
+            likes: [],
+            favorites: [],
+            comments: []
+          },
+          {
+            id: generateId(),
+            authorId: demoUser.id,
+            title: '今日份早餐打卡 🥪',
+            desc: '牛油果滑蛋三明治 + 拿铁，简单又满足 #早餐 #美食',
+            image: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            tags: ['早餐', '美食'],
+            createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
+            likes: [],
+            favorites: [],
+            comments: []
+          }
+        ];
+        saveNotes(demoNotes);
+      }
+    }
+
+    function loadCurrentUser() {
+      try {
+        currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_USER));
+      } catch {
+        currentUser = null;
+      }
+    }
+
+    function saveCurrentUser(user) {
+      currentUser = user;
+      if (user) {
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      }
+    }
+
+    function updateHeader() {
+      if (currentUser) {
+        el.headerAvatar.textContent = getInitial(currentUser.nickname || currentUser.username);
+        el.headerNickname.textContent = currentUser.nickname || currentUser.username;
+        el.menuLogout.textContent = '退出登录';
+      } else {
+        el.headerAvatar.textContent = '?';
+        el.headerNickname.textContent = '登录/注册';
+      }
+    }
+
+    function toggleUserMenu() {
+      el.userMenu.classList.toggle('active');
+    }
+
+    function hideUserMenu() {
+      el.userMenu.classList.remove('active');
+    }
+
+    function openModal(modal) {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function showAuthModal() {
+      el.authUsername.value = '';
+      el.authPassword.value = '';
+      el.authNickname.value = '';
+      el.authError.textContent = '';
+      setAuthMode(false);
+      openModal(el.authModal);
+    }
+
+    function setAuthMode(isRegister) {
+      isRegisterMode = isRegister;
+      el.authTitle.textContent = isRegister ? '注册' : '登录';
+      el.authSubmitBtn.textContent = isRegister ? '注册' : '登录';
+      el.nicknameGroup.classList.toggle('hidden', !isRegister);
+      el.guestBtn.textContent = isRegister ? '返回登录' : '游客浏览';
+      el.authTip.innerHTML = isRegister
+        ? '已有账号？<span id="toggleAuth">立即登录</span>'
+        : '还没有账号？<span id="toggleAuth">立即注册</span>';
+      document.getElementById('toggleAuth').addEventListener('click', () => setAuthMode(!isRegisterMode));
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const username = el.authUsername.value.trim();
+      const password = el.authPassword.value;
+      const nickname = el.authNickname.value.trim();
+
+      if (!username || !password) {
+        el.authError.textContent = '请填写用户名和密码';
+        return;
+      }
+
+      const users = getUsers();
+
+      if (isRegisterMode) {
+        if (users.find(u => u.username === username)) {
+          el.authError.textContent = '用户名已存在';
+          return;
+        }
+        const newUser = {
+          id: generateId(),
+          username,
+          password,
+          nickname: nickname || username,
+          createdAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        saveUsers(users);
+        saveCurrentUser(newUser);
+        closeModal(el.authModal);
+        updateHeader();
+        renderNotes();
+      } else {
+        const user = users.find(u => u.username === username && u.password === password);
+        if (!user) {
+          el.authError.textContent = '用户名或密码错误';
+          return;
+        }
+        saveCurrentUser(user);
+        closeModal(el.authModal);
+        updateHeader();
+        renderNotes();
+      }
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > height) {
+              if (width > MAX_IMAGE_SIZE) {
+                height *= MAX_IMAGE_SIZE / width;
+                width = MAX_IMAGE_SIZE;
+              }
+            } else {
+              if (height > MAX_IMAGE_SIZE) {
+                width *= MAX_IMAGE_SIZE / height;
+                height = MAX_IMAGE_SIZE;
+              }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', IMAGE_QUALITY));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function handleImageSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImage(file).then(dataUrl => {
+        pendingImage = dataUrl;
+        el.uploadPreview.src = dataUrl;
+        el.uploadPreview.classList.remove('hidden');
+        el.uploadPlaceholder.classList.add('hidden');
+        el.uploadArea.classList.add('has-image');
+      }).catch(() => {
+        alert('图片处理失败，请重试');
+      });
+      el.noteImage.value = '';
+    }
+
+    function resetPublishForm() {
+      el.publishForm.reset();
+      pendingImage = null;
+      el.uploadPreview.src = '';
+      el.uploadPreview.classList.add('hidden');
+      el.uploadPlaceholder.classList.remove('hidden');
+      el.uploadArea.classList.remove('has-image');
+      el.titleCount.textContent = '0/60';
+      el.descCount.textContent = '0/1000';
+      el.titleCount.classList.remove('warning');
+      el.descCount.classList.remove('warning');
+    }
+
+    function publishNote() {
+      if (!currentUser) {
+        showAuthModal();
+        return;
+      }
+
+      const title = el.noteTitle.value.trim();
+      const desc = el.noteDesc.value.trim();
+
+      if (!title) {
+        alert('请填写标题');
+        return;
+      }
+
+      const tags = extractTags(desc);
+      const notes = getNotes();
+      notes.unshift({
+        id: generateId(),
+        authorId: currentUser.id,
+        title,
+        desc,
+        image: pendingImage,
+        tags,
+        createdAt: new Date().toISOString(),
+        likes: [],
+        favorites: [],
+        comments: []
+      });
+      saveNotes(notes);
+
+      resetPublishForm();
+      closeModal(el.publishModal);
+      renderTags();
+      renderNotes();
+    }
+
+    function deleteNote(noteId) {
+      if (!confirm('确定要删除这条笔记吗？')) return;
+      const notes = getNotes().filter(n => n.id !== noteId);
+      saveNotes(notes);
+      closeModal(el.detailModal);
+      renderTags();
+      renderNotes();
+    }
+
+    function toggleLike(noteId) {
+      if (!currentUser) {
+        showAuthModal();
+        return;
+      }
+      const notes = getNotes();
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+      const index = note.likes.indexOf(currentUser.id);
+      if (index > -1) {
+        note.likes.splice(index, 1);
+      } else {
+        note.likes.push(currentUser.id);
+      }
+      saveNotes(notes);
+      renderNotes();
+      renderDetail(noteId);
+    }
+
+    function toggleFavorite(noteId) {
+      if (!currentUser) {
+        showAuthModal();
+        return;
+      }
+      const notes = getNotes();
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+      const index = note.favorites.indexOf(currentUser.id);
+      if (index > -1) {
+        note.favorites.splice(index, 1);
+      } else {
+        note.favorites.push(currentUser.id);
+      }
+      saveNotes(notes);
+      renderNotes();
+      renderDetail(noteId);
+    }
+
+    function addComment(noteId) {
+      if (!currentUser) {
+        showAuthModal();
+        return;
+      }
+      const input = document.getElementById(`comment-input-${noteId}`);
+      const content = input.value.trim();
+      if (!content) return;
+
+      const notes = getNotes();
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+
+      note.comments.push({
+        id: generateId(),
+        authorId: currentUser.id,
+        content,
+        createdAt: new Date().toISOString()
+      });
+      saveNotes(notes);
+      renderNotes();
+      renderDetail(noteId);
+    }
+
+    function deleteComment(noteId, commentId) {
+      if (!confirm('确定要删除这条评论吗？')) return;
+      const notes = getNotes();
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+      note.comments = note.comments.filter(c => c.id !== commentId);
+      saveNotes(notes);
+      renderNotes();
+      renderDetail(noteId);
+    }
+
+    function renderTags() {
+      const tags = getAllTags();
+      el.tagsBar.innerHTML = tags.map(tag => `
+        <div class="tag ${tag === currentTag ? 'active' : ''}" onclick="selectTag('${tag}')">#${tag}</div>
+      `).join('');
+    }
+
+    function selectTag(tag) {
+      currentTag = tag;
+      renderTags();
+      renderNotes();
+    }
+
+    function goHome() {
+      currentView = 'home';
+      currentTag = '全部';
+      renderTags();
+      renderNotes();
+    }
+
+    function goMyNotes() {
+      if (!currentUser) {
+        showAuthModal();
+        return;
+      }
+      currentView = 'myNotes';
+      renderMyNotes();
+    }
+
+    function renderNotes() {
+      const notes = getNotes();
+      const users = getUsers();
+      const filtered = currentTag === '全部'
+        ? notes
+        : notes.filter(note => (note.tags || []).includes(currentTag));
+
+      if (filtered.length === 0) {
+        el.notesGrid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📕</div>
+            <p>还没有相关笔记，点击右下角 + 发布第一条吧~</p>
+          </div>
+        `;
+        return;
+      }
+
+      el.notesGrid.innerHTML = filtered.map(note => {
+        const author = users.find(u => u.id === note.authorId) || { nickname: '未知用户' };
+        const liked = currentUser && note.likes.includes(currentUser.id);
+        const imageHtml = note.image
+          ? `<img class="note-image" src="${note.image}" alt="${escapeHtml(note.title)}" loading="lazy">`
+          : `<div class="note-image no-image">📷</div>`;
+
+        return `
+          <div class="note-card" onclick="openDetail('${note.id}')">
+            ${imageHtml}
+            <div class="note-body">
+              <div class="note-title">${escapeHtml(note.title)}</div>
+              <div class="note-footer">
+                <div class="note-author">
+                  <div class="avatar">${getInitial(author.nickname || author.username)}</div>
+                  <span>${author.nickname || author.username}</span>
+                </div>
+                <div class="note-likes" onclick="event.stopPropagation(); toggleLike('${note.id}')">
+                  <span>${liked ? '❤️' : '🤍'}</span>
+                  <span>${note.likes.length}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMyNotes() {
+      const notes = getNotes().filter(n => n.authorId === currentUser.id);
+      const users = getUsers();
+
+      if (notes.length === 0) {
+        el.mainContent.innerHTML = `
+          <div class="page-title">
+            <button class="back-btn" onclick="goHome()">←</button>
+            我的笔记
+          </div>
+          <div class="empty-state">
+            <div class="empty-state-icon">📕</div>
+            <p>你还没有发布过笔记，点击右下角 + 开始发布吧~</p>
+          </div>
+        `;
+        el.tagsBar.classList.add('hidden');
+        return;
+      }
+
+      el.mainContent.innerHTML = `
+        <div class="page-title">
+          <button class="back-btn" onclick="goHome()">←</button>
+          我的笔记
+        </div>
+        <div class="notes-grid" id="notesGrid">
+          ${notes.map(note => {
+            const liked = currentUser && note.likes.includes(currentUser.id);
+            const imageHtml = note.image
+              ? `<img class="note-image" src="${note.image}" alt="${escapeHtml(note.title)}" loading="lazy">`
+              : `<div class="note-image no-image">📷</div>`;
+            return `
+              <div class="note-card" onclick="openDetail('${note.id}')">
+                ${imageHtml}
+                <div class="note-body">
+                  <div class="note-title">${escapeHtml(note.title)}</div>
+                  <div class="note-footer">
+                    <div class="note-author">
+                      <span>${formatTime(note.createdAt)}</span>
+                    </div>
+                    <div class="note-likes" onclick="event.stopPropagation(); toggleLike('${note.id}')">
+                      <span>${liked ? '❤️' : '🤍'}</span>
+                      <span>${note.likes.length}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      el.notesGrid = document.getElementById('notesGrid');
+      el.tagsBar.classList.add('hidden');
+    }
+
+    function openDetail(noteId) {
+      currentNoteId = noteId;
+      renderDetail(noteId);
+      openModal(el.detailModal);
+    }
+
+    function renderDetail(noteId) {
+      const notes = getNotes();
+      const users = getUsers();
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+
+      const author = users.find(u => u.id === note.authorId) || { nickname: '未知用户' };
+      const isAuthor = currentUser && currentUser.id === note.authorId;
+      const liked = currentUser && note.likes.includes(currentUser.id);
+      const favorited = currentUser && note.favorites.includes(currentUser.id);
+
+      const imageHtml = note.image
+        ? `<img class="detail-image" src="${note.image}" alt="${escapeHtml(note.title)}">`
+        : `<div class="detail-image no-image">📷</div>`;
+
+      const tagsHtml = (note.tags || []).map(tag => `
+        <span class="detail-tag" onclick="closeModal(el.detailModal); selectTag('${tag}')">#${tag}</span>
+      `).join('');
+
+      const commentsHtml = note.comments.map(comment => {
+        const cAuthor = users.find(u => u.id === comment.authorId) || { nickname: '未知用户' };
+        const canDelete = currentUser && currentUser.id === comment.authorId;
+        return `
+          <div class="comment">
+            <div class="comment-header">
+              <span class="comment-author">${cAuthor.nickname || cAuthor.username}</span>
+              <span class="comment-time">${formatTime(comment.createdAt)}</span>
+            </div>
+            <div class="comment-content">${escapeHtml(comment.content)}</div>
+            ${canDelete ? `<button class="btn btn-danger" onclick="deleteComment('${note.id}', '${comment.id}')">删除</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      el.detailContent.innerHTML = `
+        ${imageHtml}
+        <div class="detail-content">
+          <div class="detail-title">${escapeHtml(note.title)}</div>
+          <div class="detail-desc">${escapeHtml(note.desc || '')}</div>
+          ${tagsHtml ? `<div class="detail-tags">${tagsHtml}</div>` : ''}
+          <div class="detail-meta">
+            <div class="detail-author">
+              <div class="avatar">${getInitial(author.nickname || author.username)}</div>
+              <div>
+                <div>${author.nickname || author.username}</div>
+                <div class="detail-time">${formatTime(note.createdAt)}</div>
+              </div>
+            </div>
+            ${isAuthor ? `<button class="btn btn-danger" onclick="deleteNote('${note.id}')">删除笔记</button>` : ''}
+          </div>
+          <div class="detail-actions">
+            <button class="detail-action-btn ${liked ? 'liked' : ''}" onclick="toggleLike('${note.id}')">
+              <span>${liked ? '❤️' : '🤍'}</span>
+              <span>${note.likes.length} 赞</span>
+            </button>
+            <button class="detail-action-btn ${favorited ? 'favorited' : ''}" onclick="toggleFavorite('${note.id}')">
+              <span>${favorited ? '⭐' : '☆'}</span>
+              <span>${favorited ? '已收藏' : '收藏'}</span>
+            </button>
+          </div>
+          <div class="comments-title">评论 (${note.comments.length})</div>
+          ${commentsHtml || '<div style="color: #999; font-size: 14px; padding: 10px 0;">还没有评论，快来抢沙发~</div>'}
+          <div class="comment-input-wrap">
+            <input type="text" class="comment-input" id="comment-input-${note.id}" placeholder="${currentUser ? '写下你的评论...' : '登录后评论'}" ${currentUser ? '' : 'disabled'}>
+            <button class="btn btn-primary" onclick="addComment('${note.id}')" ${currentUser ? '' : 'disabled'}>发送</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    el.logoBtn.addEventListener('click', goHome);
+
+    el.userBar.addEventListener('click', () => {
+      if (!currentUser) {
+        showAuthModal();
+      } else {
+        toggleUserMenu();
+      }
+    });
+
+    el.menuMyNotes.addEventListener('click', () => {
+      hideUserMenu();
+      goMyNotes();
+    });
+
+    el.menuLogout.addEventListener('click', () => {
+      hideUserMenu();
+      saveCurrentUser(null);
+      updateHeader();
+      goHome();
+      showAuthModal();
+    });
+
+    el.publishFab.addEventListener('click', () => {
+      if (!currentUser) {
+        showAuthModal();
+        return;
+      }
+      resetPublishForm();
+      openModal(el.publishModal);
+    });
+
+    el.noteImage.addEventListener('change', handleImageSelect);
+
+    el.noteTitle.addEventListener('input', () => {
+      const len = el.noteTitle.value.length;
+      el.titleCount.textContent = `${len}/60`;
+      el.titleCount.classList.toggle('warning', len >= 50);
+    });
+
+    el.noteDesc.addEventListener('input', () => {
+      const len = el.noteDesc.value.length;
+      el.descCount.textContent = `${len}/1000`;
+      el.descCount.classList.toggle('warning', len >= 900);
+    });
+
+    el.publishSubmit.addEventListener('click', publishNote);
+    el.publishCancel.addEventListener('click', () => closeModal(el.publishModal));
+    el.publishClose.addEventListener('click', () => closeModal(el.publishModal));
+    el.detailClose.addEventListener('click', () => closeModal(el.detailModal));
+
+    el.authForm.addEventListener('submit', handleAuth);
+    el.authClose.addEventListener('click', () => closeModal(el.authModal));
+
+    el.guestBtn.addEventListener('click', () => {
+      if (isRegisterMode) {
+        setAuthMode(false);
+      } else {
+        saveCurrentUser(null);
+        updateHeader();
+        goHome();
+        closeModal(el.authModal);
+      }
+    });
+
+    el.toggleAuth.addEventListener('click', () => setAuthMode(!isRegisterMode));
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) closeModal(overlay);
+      });
+    });
+
+    document.addEventListener('click', e => {
+      if (!el.userBar.contains(e.target)) {
+        hideUserMenu();
+      }
+    });
+
+    initData();
+    loadCurrentUser();
+    updateHeader();
+    renderTags();
+    renderNotes();
+
+    if (!currentUser) {
+      showAuthModal();
+    }
+  </script>
+</body>
+</html>
