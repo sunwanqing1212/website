@@ -31,6 +31,12 @@
       "skillPath": "skills/debug-optimize-lcp/SKILL.md",
       "computedHash": "dd3ee7c42f0f4c5c12f852188ad7f04ca4289129dc5e3d9bd0cc25e3f2e4c68c"
     },
+    "hono": {
+      "source": "yusukebe/hono-skill",
+      "sourceType": "github",
+      "skillPath": "skills/hono/SKILL.md",
+      "computedHash": "24bad73932f309cec73a5a9171b838f59050990a634d8590c2d2c204507e64f9"
+    },
     "memory-leak-debugging": {
       "source": "chromedevtools/chrome-devtools-mcp",
       "sourceType": "github",

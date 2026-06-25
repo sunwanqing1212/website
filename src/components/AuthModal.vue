@@ -22,7 +22,7 @@ function toggleMode() {
   error.value = ''
 }
 
-function onSubmit() {
+async function onSubmit() {
   error.value = ''
   if (!username.value.trim() || !password.value) {
     error.value = '请填写用户名和密码'
@@ -30,14 +30,14 @@ function onSubmit() {
   }
 
   if (isRegister.value) {
-    const result = auth.register(username.value.trim(), password.value, nickname.value.trim())
+    const result = await auth.register(username.value.trim(), password.value, nickname.value.trim())
     if (result.success) {
       emit('login')
     } else {
       error.value = result.message
     }
   } else {
-    const result = auth.login(username.value.trim(), password.value)
+    const result = await auth.login(username.value.trim(), password.value)
     if (result.success) {
       emit('login')
     } else {

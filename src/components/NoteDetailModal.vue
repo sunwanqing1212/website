@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useNotesStore } from '@/stores/notes'
 import { useAuthStore } from '@/stores/auth'
 
@@ -13,44 +13,52 @@ const notesStore = useNotesStore()
 const authStore = useAuthStore()
 
 const note = computed(() => notesStore.getNoteById(props.noteId))
-const author = computed(() => note.value ? authStore.getUserById(note.value.authorId) : null)
+const author = computed(() => note.value?.author || null)
 const isAuthor = computed(() => authStore.currentUser && note.value && authStore.currentUser.id === note.value.authorId)
 const liked = computed(() => authStore.currentUser && note.value && note.value.likes.includes(authStore.currentUser.id))
 const favorited = computed(() => authStore.currentUser && note.value && note.value.favorites.includes(authStore.currentUser.id))
 
 const commentText = ref('')
 
+onMounted(async () => {
+  await notesStore.fetchNoteById(props.noteId)
+})
+
 function onClose() {
   emit('close')
 }
 
-function onLike() {
+async function onLike() {
   if (!authStore.isLoggedIn) return
-  notesStore.toggleLike(props.noteId, authStore.currentUser.id)
+  await notesStore.toggleLike(props.noteId, authStore.currentUser.id)
 }
 
-function onFavorite() {
+async function onFavorite() {
   if (!authStore.isLoggedIn) return
-  notesStore.toggleFavorite(props.noteId, authStore.currentUser.id)
+  await notesStore.toggleFavorite(props.noteId, authStore.currentUser.id)
 }
 
-function onDeleteNote() {
+async function onDeleteNote() {
   if (!isAuthor.value) return
   if (confirm('确定要删除这条笔记吗？')) {
-    notesStore.deleteNote(props.noteId, authStore.currentUser.id)
+    await notesStore.deleteNote(props.noteId, authStore.currentUser.id)
     emit('close')
   }
 }
 
-function onAddComment() {
+async function onAddComment() {
   if (!authStore.isLoggedIn) return
-  notesStore.addComment(props.noteId, authStore.currentUser.id, commentText.value)
+  await notesStore.addComment(props.noteId, authStore.currentUser.id, commentText.value)
   commentText.value = ''
 }
 
-function onDeleteComment(commentId) {
+async function onDeleteComment(commentId) {
   if (!authStore.isLoggedIn) return
-  notesStore.deleteComment(props.noteId, commentId, authStore.currentUser.id)
+  await notesStore.deleteComment(props.noteId, commentId, authStore.currentUser.id)
+}
+
+function commentAuthor(comment) {
+  return comment.author || authStore.getCachedUserById(comment.authorId)
 }
 
 function authorName(user) {
@@ -131,7 +139,7 @@ function selectTag(tag) {
             class="comment"
           >
             <div class="comment-header">
-              <span class="comment-author">{{ authorName(authStore.getUserById(comment.authorId)) }}</span>
+              <span class="comment-author">{{ authorName(commentAuthor(comment)) }}</span>
               <span class="comment-time">{{ formatDate(comment.createdAt) }}</span>
             </div>
             <div class="comment-content">{{ comment.content }}</div>

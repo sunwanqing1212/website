@@ -18,14 +18,15 @@ const showAuth = ref(false)
 
 const filteredNotes = computed(() => notesStore.getNotesByTag(activeTag.value))
 
-watch(() => notesStore.allTags, (tags) => {
+watch(() => notesStore.tags, (tags) => {
   if (!tags.includes(activeTag.value)) {
     activeTag.value = '全部'
   }
 }, { immediate: true })
 
-function onTagSelect(tag) {
+async function onTagSelect(tag) {
   activeTag.value = tag
+  await notesStore.fetchNotes(tag)
 }
 
 function onOpenNote(id) {
@@ -53,8 +54,10 @@ function onPublishClick() {
   showPublish.value = true
 }
 
-function onPublished() {
+async function onPublished() {
   showPublish.value = false
+  await notesStore.fetchNotes(activeTag.value)
+  await notesStore.fetchTags()
 }
 
 function onLoginSuccess() {
@@ -68,13 +71,13 @@ function onGuest() {
 
 <template>
   <div class="home-view">
-    <TagsBar :tags="notesStore.allTags" :active-tag="activeTag" @select="onTagSelect" />
+    <TagsBar :tags="notesStore.tags" :active-tag="activeTag" @select="onTagSelect" />
     <div v-if="filteredNotes.length" class="notes-grid">
       <NoteCard
         v-for="note in filteredNotes"
         :key="note.id"
         :note="note"
-        :author="authStore.getUserById(note.authorId)"
+        :author="note.author"
         :liked="authStore.isLoggedIn && note.likes.includes(authStore.currentUser.id)"
         @open="onOpenNote"
         @like="onLike"

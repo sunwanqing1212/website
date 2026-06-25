@@ -1,11 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useNotesStore } from '@/stores/notes'
 import { useAuthStore } from '@/stores/auth'
 import NoteCard from '@/components/NoteCard.vue'
 import NoteDetailModal from '@/components/NoteDetailModal.vue'
-import { ref } from 'vue'
 
 const router = useRouter()
 const notesStore = useNotesStore()
@@ -13,9 +12,12 @@ const authStore = useAuthStore()
 
 const selectedNoteId = ref('')
 
-const myNotes = computed(() => {
-  if (!authStore.currentUser) return []
-  return notesStore.getUserNotes(authStore.currentUser.id)
+const myNotes = computed(() => notesStore.userNotes)
+
+onMounted(async () => {
+  if (authStore.currentUser) {
+    await notesStore.getUserNotes(authStore.currentUser.id)
+  }
 })
 
 function goBack() {
@@ -30,9 +32,9 @@ function onCloseDetail() {
   selectedNoteId.value = ''
 }
 
-function onLike(id) {
+async function onLike(id) {
   if (!authStore.isLoggedIn) return
-  notesStore.toggleLike(id, authStore.currentUser.id)
+  await notesStore.toggleLike(id, authStore.currentUser.id)
 }
 </script>
 

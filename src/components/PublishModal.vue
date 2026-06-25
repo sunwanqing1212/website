@@ -32,9 +32,8 @@ function removeImage() {
   previewUrl.value = ''
 }
 
-function onPublish() {
-  const authStore = useAuthStore()
-  const result = notesStore.publishNote(title.value, desc.value, image.value, authStore.currentUser?.id)
+async function onPublish() {
+  const result = await notesStore.publishNote(title.value, desc.value, image.value, authStore.currentUser?.id)
   if (!result.success) {
     alert(result.message)
     return
@@ -43,6 +42,8 @@ function onPublish() {
   desc.value = ''
   image.value = null
   previewUrl.value = ''
+  await notesStore.fetchNotes()
+  await notesStore.fetchTags()
   emit('published')
 }
 

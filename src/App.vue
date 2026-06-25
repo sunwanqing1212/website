@@ -10,9 +10,10 @@ const showLogin = ref(false)
 const notesStore = useNotesStore()
 const authStore = useAuthStore()
 
-onMounted(() => {
-  authStore.initDemoUser()
-  notesStore.initDemoData()
+onMounted(async () => {
+  await authStore.init()
+  await notesStore.fetchNotes()
+  await notesStore.fetchTags()
 })
 
 function onShowLogin() {
