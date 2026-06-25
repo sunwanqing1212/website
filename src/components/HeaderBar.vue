@@ -53,7 +53,11 @@ function initial() {
     <div class="user-bar" @click="auth.isLoggedIn ? toggleMenu() : onLoginClick()">
       <div class="avatar">{{ initial() }}</div>
       <span class="username">{{ displayName() }}</span>
-      <div v-if="auth.isLoggedIn" v-show="menuOpen" class="user-menu" @click.stop
+      <div
+        v-if="auth.isLoggedIn"
+        v-show="menuOpen"
+        class="user-menu"
+        @click.stop
       >
         <div class="menu-item" @click="goMyNotes">我的笔记</div>
         <div class="menu-item" @click="logout">退出登录</div>
@@ -72,7 +76,7 @@ function initial() {
   border-radius: 0 0 20px 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
   margin: -16px -16px 16px -16px;
-  overflow: hidden;
+  overflow: visible;
   z-index: 100;
 }
 
@@ -86,6 +90,7 @@ function initial() {
   background: url('/bg.jpg') center/cover no-repeat;
   transform: rotate(180deg);
   z-index: -2;
+  border-radius: 0 0 20px 20px;
 }
 
 .app-header::after {
@@ -97,6 +102,7 @@ function initial() {
   bottom: 0;
   background: linear-gradient(135deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.25) 100%);
   z-index: -1;
+  border-radius: 0 0 20px 20px;
 }
 
 .logo {
@@ -122,6 +128,7 @@ function initial() {
   color: white;
   cursor: pointer;
   position: relative;
+  padding: 8px 0;
 }
 
 .avatar {
@@ -139,7 +146,7 @@ function initial() {
 }
 
 .username {
-  max-width: 160px;
+  max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -147,7 +154,7 @@ function initial() {
 
 @media (max-width: 480px) {
   .username {
-    max-width: 100px;
+    max-width: 120px;
   }
 
   .logo-text {
@@ -157,13 +164,13 @@ function initial() {
 
 .user-menu {
   position: absolute;
-  top: 48px;
+  top: 52px;
   right: 0;
   background: white;
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   padding: 8px 0;
-  min-width: 140px;
+  min-width: 160px;
   z-index: 200;
 }
 
