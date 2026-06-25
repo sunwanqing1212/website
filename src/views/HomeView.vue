@@ -6,6 +6,7 @@ import NoteCard from '@/components/NoteCard.vue'
 import TagsBar from '@/components/TagsBar.vue'
 import NoteDetailModal from '@/components/NoteDetailModal.vue'
 import PublishModal from '@/components/PublishModal.vue'
+import RepostModal from '@/components/RepostModal.vue'
 import AuthModal from '@/components/AuthModal.vue'
 
 const notesStore = useNotesStore()
@@ -15,6 +16,8 @@ const activeTag = ref('全部')
 const selectedNoteId = ref('')
 const showPublish = ref(false)
 const showAuth = ref(false)
+const showRepost = ref(false)
+const repostTargetNote = ref(null)
 
 const filteredNotes = computed(() => notesStore.getNotesByTag(activeTag.value))
 
@@ -60,6 +63,22 @@ async function onPublished() {
   await notesStore.fetchTags()
 }
 
+function onRepost(note) {
+  if (!authStore.isLoggedIn) {
+    showAuth.value = true
+    return
+  }
+  repostTargetNote.value = note
+  showRepost.value = true
+}
+
+async function onReposted() {
+  showRepost.value = false
+  repostTargetNote.value = null
+  await notesStore.fetchNotes(activeTag.value)
+  await notesStore.fetchTags()
+}
+
 function onLoginSuccess() {
   showAuth.value = false
 }
@@ -79,8 +98,10 @@ function onGuest() {
         :note="note"
         :author="note.author"
         :liked="authStore.isLoggedIn && note.likes.includes(authStore.currentUser.id)"
+        :reposted="authStore.isLoggedIn && note.isReposted"
         @open="onOpenNote"
         @like="onLike"
+        @repost="onRepost"
       />
     </div>
     <div v-else class="empty-state">
@@ -94,11 +115,18 @@ function onGuest() {
       v-if="selectedNoteId"
       :note-id="selectedNoteId"
       @close="onCloseDetail"
+      @repost="onRepost"
     />
     <PublishModal
       v-if="showPublish"
       @close="showPublish = false"
       @published="onPublished"
+    />
+    <RepostModal
+      v-if="showRepost"
+      :note="repostTargetNote"
+      @close="showRepost = false"
+      @reposted="onReposted"
     />
     <AuthModal
       v-if="showAuth"
