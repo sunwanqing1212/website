@@ -64,7 +64,8 @@ export function createNote({ title, desc, image, authorId }) {
     createdAt: new Date().toISOString(),
     likes: [],
     favorites: [],
-    comments: []
+    comments: [],
+    reposts: []
   }
   notes.set(id, note)
   return note
@@ -138,12 +139,61 @@ export function toggleFavorite(note, userId) {
   return true
 }
 
-export function enrichNote(note) {
+export function repostNote(note, { authorId, comment, original }) {
+  const originalAuthor = findUserById(original.authorId)
+  const originalAuthorName = originalAuthor
+    ? originalAuthor.nickname || originalAuthor.username
+    : '未知用户'
+  const trimmedComment = comment ? comment.trim() : ''
+  const prefix = `// 转自 @${originalAuthorName}\n`
+  const desc = trimmedComment
+    ? `${trimmedComment}\n\n${prefix}${original.desc}`
+    : `${prefix}${original.desc}`
+
+  const repost = {
+    id: generateId(),
+    authorId,
+    title: `转发：${original.title}`,
+    desc,
+    image: original.image,
+    tags: extractTags(trimmedComment),
+    repostOf: original.id,
+    createdAt: new Date().toISOString(),
+    likes: [],
+    favorites: [],
+    comments: [],
+    reposts: []
+  }
+  notes.set(repost.id, repost)
+
+  if (!original.reposts) original.reposts = []
+  if (!original.reposts.includes(authorId)) {
+    original.reposts.push(authorId)
+  }
+
+  return repost
+}
+
+export function enrichNote(note, currentUserId = null) {
   const author = findUserById(note.authorId)
-  return {
+  const reposts = note.reposts || []
+  const enriched = {
     ...note,
+    repostCount: reposts.length,
+    isReposted: currentUserId ? reposts.includes(currentUserId) : false,
+    repostOf: note.repostOf ?? null,
     author: author ? toSessionUser(author) : null
   }
+
+  if (note.repostOf) {
+    const original = findNoteById(note.repostOf)
+    if (original) {
+      enriched.originalNote = enrichNote(original, currentUserId)
+      delete enriched.originalNote.originalNote
+    }
+  }
+
+  return enriched
 }
 
 export function allTags() {

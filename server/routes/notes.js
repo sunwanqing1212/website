@@ -10,16 +10,20 @@ import {
   toggleFavorite,
   addComment,
   deleteComment,
+  repostNote,
   findUserById,
   toSessionUser
 } from '../store/index.js'
-import { authMiddleware } from '../middleware/auth.js'
+import { authMiddleware, optionalAuthMiddleware } from '../middleware/auth.js'
 
 const notes = new Hono()
 
+notes.use(optionalAuthMiddleware)
+
 notes.get('/', (c) => {
   const tag = c.req.query('tag')
-  const result = listNotes({ tag }).map(enrichNote)
+  const currentUserId = c.get('userId')
+  const result = listNotes({ tag }).map(note => enrichNote(note, currentUserId))
   return c.json({ success: true, notes: result })
 })
 
@@ -29,7 +33,21 @@ notes.get('/:id', (c) => {
   if (!note) {
     return c.json({ success: false, message: '笔记不存在' }, 404)
   }
-  return c.json({ success: true, note: enrichNote(note) })
+  const currentUserId = c.get('userId')
+  return c.json({ success: true, note: enrichNote(note, currentUserId) })
+})
+
+notes.post('/:id/repost', authMiddleware, async (c) => {
+  const id = c.req.param('id')
+  const original = findNoteById(id)
+  if (!original) {
+    return c.json({ success: false, message: '笔记不存在' }, 404)
+  }
+
+  const { comment } = await c.req.json()
+  const authorId = c.get('userId')
+  const repost = repostNote(original, { authorId, comment, original })
+  return c.json({ success: true, note: enrichNote(repost, authorId) }, 201)
 })
 
 notes.post('/', authMiddleware, async (c) => {

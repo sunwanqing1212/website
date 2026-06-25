@@ -3,6 +3,23 @@ import { verify } from 'hono/jwt'
 
 const SECRET = 'suishouji-secret-key'
 
+export const optionalAuthMiddleware = createMiddleware(async (c, next) => {
+  const authHeader = c.req.header('Authorization')
+  if (authHeader) {
+    const [scheme, token] = authHeader.split(' ')
+    if (scheme === 'Bearer' && token) {
+      try {
+        const payload = await verify(token, SECRET, 'HS256')
+        c.set('jwtPayload', payload)
+        c.set('userId', payload.sub || payload.id)
+      } catch (err) {
+        // ignore invalid token
+      }
+    }
+  }
+  await next()
+})
+
 export const authMiddleware = createMiddleware(async (c, next) => {
   const authHeader = c.req.header('Authorization')
   if (!authHeader) {

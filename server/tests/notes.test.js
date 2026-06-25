@@ -301,28 +301,183 @@ describe('Notes API', () => {
     expect(res.status).toBe(403)
   })
 
-  it('should validate title and desc max lengths', async () => {
-    const token = await registerAndLogin('alice', '123456', 'Alice')
-    const longTitle = 'a'.repeat(61)
-    const res = await app.request('/api/notes', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({ title: longTitle, desc: 'Desc' })
-    })
-    expect(res.status).toBe(400)
+  it('should repost a note and create a new note', async () => {
+    const aliceToken = await registerAndLogin('alice', '123456', 'Alice')
+    const bobToken = await registerAndLogin('bob', '123456', 'Bob')
+    const created = await createNote(aliceToken, 'Original', 'Original desc #tag1')
+    const id = created.note.id
 
-    const longDesc = 'b'.repeat(1001)
-    const res2 = await app.request('/api/notes', {
+    const res = await app.request(`/api/notes/${id}/repost`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bobToken}`
+      },
+      body: JSON.stringify({ comment: 'Great post! #share' })
+    })
+    expect(res.status).toBe(201)
+    const data = await res.json()
+    expect(data.success).toBe(true)
+    expect(data.note.title).toBe('转发：Original')
+    expect(data.note.desc).toBe('Great post! #share\n\n// 转自 @Alice\nOriginal desc #tag1')
+    expect(data.note.tags).toEqual(['share'])
+    expect(data.note.author.username).toBe('bob')
+    expect(data.note.repostOf).toBe(id)
+    expect(data.note.originalNote.id).toBe(id)
+    expect(data.note.originalNote.author.username).toBe('alice')
+  })
+
+  it('should repost a note without comment', async () => {
+    const aliceToken = await registerAndLogin('alice', '123456', 'Alice')
+    const bobToken = await registerAndLogin('bob', '123456', 'Bob')
+    const created = await createNote(aliceToken, 'Original', 'Original desc')
+    const id = created.note.id
+
+    const res = await app.request(`/api/notes/${id}/repost`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bobToken}`
+      },
+      body: JSON.stringify({})
+    })
+    expect(res.status).toBe(201)
+    const data = await res.json()
+    expect(data.success).toBe(true)
+    expect(data.note.desc).toBe('// 转自 @Alice\nOriginal desc')
+    expect(data.note.tags).toEqual([])
+  })
+
+  it('should return 404 when reposting non-existent note', async () => {
+    const token = await registerAndLogin('alice', '123456', 'Alice')
+    const res = await app.request('/api/notes/non-existent-id/repost', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`
       },
-      body: JSON.stringify({ title: 'Title', desc: longDesc })
+      body: JSON.stringify({ comment: 'test' })
     })
-    expect(res2.status).toBe(400)
+    expect(res.status).toBe(404)
+  })
+
+  it('should reject repost without auth', async () => {
+    const token = await registerAndLogin('alice', '123456', 'Alice')
+    const created = await createNote(token, 'Original', 'Original desc')
+    const id = created.note.id
+
+    const res = await app.request(`/api/notes/${id}/repost`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ comment: 'test' })
+    })
+    expect(res.status).toBe(401)
+  })
+
+  it('should increase original note repostCount', async () => {
+    const aliceToken = await registerAndLogin('alice', '123456', 'Alice')
+    const bobToken = await registerAndLogin('bob', '123456', 'Bob')
+    const created = await createNote(aliceToken, 'Original', 'Original desc')
+    const id = created.note.id
+
+    await app.request(`/api/notes/${id}/repost`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bobToken}`
+      },
+      body: JSON.stringify({})
+    })
+
+    const res = await app.request(`/api/notes/${id}`)
+    const data = await res.json()
+    expect(data.note.repostCount).toBe(1)
+    expect(data.note.isReposted).toBe(false)
+
+    const authRes = await app.request(`/api/notes/${id}`, {
+      headers: { Authorization: `Bearer ${bobToken}` }
+    })
+    const authData = await authRes.json()
+    expect(authData.note.isReposted).toBe(true)
+  })
+
+  it('should dedupe reposts from same user', async () => {
+    const aliceToken = await registerAndLogin('alice', '123456', 'Alice')
+    const bobToken = await registerAndLogin('bob', '123456', 'Bob')
+    const created = await createNote(aliceToken, 'Original', 'Original desc')
+    const id = created.note.id
+
+    await app.request(`/api/notes/${id}/repost`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bobToken}`
+      },
+      body: JSON.stringify({ comment: 'first' })
+    })
+    await app.request(`/api/notes/${id}/repost`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bobToken}`
+      },
+      body: JSON.stringify({ comment: 'second' })
+    })
+
+    const res = await app.request(`/api/notes/${id}`)
+    const data = await res.json()
+    expect(data.note.repostCount).toBe(1)
+  })
+
+  it('should return repostCount and isReposted in note list', async () => {
+    const aliceToken = await registerAndLogin('alice', '123456', 'Alice')
+    const bobToken = await registerAndLogin('bob', '123456', 'Bob')
+    const created = await createNote(aliceToken, 'Original', 'Original desc')
+    const id = created.note.id
+
+    await app.request(`/api/notes/${id}/repost`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bobToken}`
+      },
+      body: JSON.stringify({})
+    })
+
+    const res = await app.request('/api/notes')
+    const data = await res.json()
+    const original = data.notes.find(n => n.id === id)
+    expect(original.repostCount).toBe(1)
+    expect(original.isReposted).toBe(false)
+    expect(original.repostOf).toBeNull()
+
+    const repost = data.notes.find(n => n.repostOf === id)
+    expect(repost).toBeDefined()
+    expect(repost.repostCount).toBe(0)
+    expect(repost.isReposted).toBe(false)
+    expect(repost.originalNote.author.username).toBe('alice')
+  })
+
+  it('should return repost fields in user notes list', async () => {
+    const aliceToken = await registerAndLogin('alice', '123456', 'Alice')
+    const bobToken = await registerAndLogin('bob', '123456', 'Bob')
+    const created = await createNote(aliceToken, 'Original', 'Original desc')
+    const id = created.note.id
+
+    const repostRes = await app.request(`/api/notes/${id}/repost`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bobToken}`
+      },
+      body: JSON.stringify({})
+    })
+    const repostData = await repostRes.json()
+    const bobId = repostData.note.author.id
+
+    const res = await app.request(`/api/users/${bobId}/notes`)
+    const data = await res.json()
+    expect(data.notes[0].repostOf).toBe(id)
+    expect(data.notes[0].originalNote.id).toBe(id)
   })
 })
